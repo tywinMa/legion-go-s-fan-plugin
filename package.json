@@ -3,6 +3,7 @@
   "version": "0.2.5",
   "type": "module",
   "license": "BSD-3-Clause",
+  "repository": "https://github.com/tywinMa/legion-go-s-fan-plugin",
   "scripts": {
     "build": "rollup -c",
     "check": "tsc --noEmit"
