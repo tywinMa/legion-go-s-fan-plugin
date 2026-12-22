@@ -97,25 +97,38 @@ class Plugin:
         self.task = asyncio.create_task(self._run())
 
     def _load_driver(self):
-        plugin_dir = os.environ.get("DECKY_PLUGIN_DIR")
-        module_file = Path(plugin_dir) / (MODULE + ".ko") if plugin_dir else None
-        if module_file is None or not module_file.is_file():
-            # Source checkouts and older script-based installations use the system service.
-            return
+        plugin_dir = Path(os.environ.get("DECKY_PLUGIN_DIR", Path(__file__).parent))
+        kernel = os.uname().release
+        drivers = plugin_dir / "drivers"
+        if drivers.is_dir():
+            module_file = drivers / kernel / (MODULE + ".ko")
+            if not module_file.is_file():
+                raise OSError(f"发行包没有适用于当前 SteamOS 内核 {kernel} 的驱动。")
+        else:
+            # Keep the single-module layout and the legacy system service working.
+            module_file = plugin_dir / (MODULE + ".ko")
+            if not module_file.is_file():
+                return
         expected = {"sys_vendor": "LENOVO", "product_name": "83Q2", "bios_version": "QCCN26WW"}
         if any((DMI / name).read_text().strip() != value for name, value in expected.items()):
             raise OSError("此版本需要 Legion Go S（83Q2）和 BIOS QCCN26WW。")
         vermagic = driver_command("/usr/bin/modinfo", "-F", "vermagic", str(module_file))
-        if vermagic.partition(" ")[0] != os.uname().release:
+        if vermagic.partition(" ")[0] != kernel:
             raise OSError(f"当前 SteamOS 内核不兼容，驱动需要 {vermagic.partition(' ')[0]}。")
         driver_command("/usr/bin/modprobe", "wmi")
 
         legacy_unit = Path("/etc/systemd/system") / LEGACY_SERVICE
-        legacy = legacy_unit.is_file() and Path("/etc/legion-go-s-fan", module_file.name).is_file()
-        legacy_active = legacy and Path("/sys/module", MODULE).is_dir()
+        legacy_active = legacy_unit.is_file() and subprocess.run(
+            ("/usr/bin/systemctl", "is-active", "--quiet", LEGACY_SERVICE),
+            check=False, timeout=5,
+        ).returncode == 0
         if legacy_active:
             driver_command("/usr/bin/systemctl", "stop", LEGACY_SERVICE)
         try:
+            # Decky may kill the old backend before its unload hook removes the module.
+            if Path("/sys/module", MODULE).is_dir():
+                self._release()
+                driver_command("/usr/bin/rmmod", MODULE)
             driver_command("/usr/bin/insmod", str(module_file))
             self.loaded_module = True
             path = driver_path()
