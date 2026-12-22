@@ -51,6 +51,7 @@ jobs:
           done <<'KERNELS'
           7.2.7-valve2-2-neptune-72-g31504582a073 7.2.7.valve2-2 57f3eea26d2ae0eb693d20a6759ab34dfcfd604d60f93f7c010804ba73f0859d
           7.2.15-valve1-nofrl-1-neptune-72-g904927b2f2ed 7.2.15.valve1nofrl-1 14054d618493e6882482e5c2a3147a1411674a049e8b4718ddf90695eea6238f
+          7.2.15-valve-stable3.9-3-1-neptune-72-g113d0e79f3b2 7.2.15.valve.stable3.9.3-1 1d308489338b8c3b713c87ca056b70e615667f15266acba1312f05826857b250
           KERNELS
           docker run --rm \
             --volume "$build_dir:/build" \
@@ -119,7 +120,7 @@ jobs:
           fi
 
           cat > notes.md <<EOF
-          适用于 Legion Go S（83Q2）和 BIOS QCCN26WW。包含 SteamOS 3.9.8 内核 \`7.2.15-valve1-nofrl-1-neptune-72-g904927b2f2ed\` 以及原有内核 \`7.2.7-valve2-2-neptune-72-g31504582a073\` 的驱动。
+          适用于 Legion Go S（83Q2）和 BIOS QCCN26WW。新增 SteamOS 3.9.10 内核 \`7.2.15-valve-stable3.9-3-1-neptune-72-g113d0e79f3b2\`，保留原有内核支持。完整列表见下方使用说明。
 
           在 Decky Loader 的「设置 → 开发者」里选择从 ZIP 安装，直接选中 \`$zip\`。也可以复制下方 ZIP 的链接，通过 URL 安装。
 

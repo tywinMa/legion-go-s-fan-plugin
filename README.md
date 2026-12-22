@@ -6,6 +6,7 @@
 
 当前发行包支持 Legion Go S 83Q2 和 BIOS QCCN26WW，内置以下 SteamOS 内核的驱动。可在终端运行 `uname -r` 确认内核版本。
 
+- SteamOS 3.9.10 的 `7.2.15-valve-stable3.9-3-1-neptune-72-g113d0e79f3b2`
 - SteamOS 3.9.8 的 `7.2.15-valve1-nofrl-1-neptune-72-g904927b2f2ed`
 - 原有的 `7.2.7-valve2-2-neptune-72-g31504582a073`
 
